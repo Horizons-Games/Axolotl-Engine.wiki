@@ -1,5 +1,3 @@
-# Programming rules
-
 ## Naming conventions
 
 - Variables and class members: [Camel Case or Low Camel Case](https://tinyurl.com/2s42wu3h)
