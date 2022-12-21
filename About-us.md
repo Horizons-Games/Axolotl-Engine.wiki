@@ -2,7 +2,7 @@
 
 - [email](mailto:email)
 
-### [David 1](githublink)
+### [David](githublink)
 
 - [dedado2012@gmail.com](mailto:email)
 
@@ -22,7 +22,7 @@
 
 - [pitergatf@gmail.com](mailto:email)
 
-### [Uri Murcia](githublink)
+### [Oriol Murcia](githublink)
 
 - [oriol.murciaaa@gmail.com](mailto:email)
 
@@ -30,7 +30,7 @@
 
 - [csandra993@gmail.com](mailto:email)
 
-### [MarK Alcón](githublink)
+### [Marc Alcón](githublink)
 
 - [marcaalconmelia@gmail.com](mailto:email)
 
