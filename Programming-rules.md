@@ -47,6 +47,38 @@ unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName> myOb
                                    bool& outputBoolean) const;
 ~~~
 
+## Inlining of functions
+
+- Try to detect when a function can be inlined in order to improve performace
+
+- When inlining the function, don't declare it inside the class body to avoid cluttering it.
+
+❌ Wrong:
+
+~~~
+class MyClass
+{
+    int GetValue() const
+    {
+        return value;
+    }
+};
+~~~
+
+✔️ Correct:
+
+~~~
+class MyClass
+{
+    int GetValue() const;
+};
+
+inline int MyClass::GetValue() const
+{
+    return value;
+}
+~~~
+
 ## GitHub
 
 - Info:
