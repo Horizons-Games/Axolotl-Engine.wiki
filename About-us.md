@@ -2,11 +2,11 @@
 
 
 
-### [Alcón Meliá, Marc](https://github.com/markmeliaa)
+### [Alcón, Marc](https://github.com/markmeliaa)
 
 - [marcaalconmelia@gmail.com](mailto:email)
 
-### [Campaña González, Sandra](https://github.com/csandra24)
+### [Campaña, Sandra](https://github.com/csandra24)
 
 - [csandra993@gmail.com](mailto:email)
 
