@@ -56,7 +56,7 @@
 
 ### [Machado, Andrés Eduardo](https://github.com/AndresM2)
 
-
+- [andreseduardom2@gmail.com](mailto:email)
 
 ### [Martín, David](https://github.com/Dedado3000)
 
