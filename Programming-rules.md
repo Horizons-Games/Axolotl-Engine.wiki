@@ -51,7 +51,7 @@ unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName> myOb
 
 - Try to detect when a function can be inlined in order to improve performace
 
-- When inlining the function, don't declare it inside the class body to avoid cluttering it.
+- When inlining the function, don't declare it inside the class body to avoid cluttering it
 
 ❌ Wrong:
 
