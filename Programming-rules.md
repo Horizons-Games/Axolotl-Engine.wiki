@@ -20,7 +20,32 @@ while (x == y)
 
 ## Column limit
 
-- 80 column limit, following C++ standards
+- 120 column limit
+
+- If you need to break a line in order to not go over the limit, make sure to indent it
+
+❌ Wrong:
+
+~~~
+unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName> myObject, const float4x4& myMatrix, bool& outputBoolean) const;
+                                                                                                                        ↑
+                                                                                                                        column 120
+~~~
+
+✔️ Correct:
+
+~~~
+unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName> myObject, const float4x4& myMatrix,
+    bool& outputBoolean) const;
+~~~
+
+✔️✔️ Even better:
+
+~~~
+unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName> myObject,
+                                   const float4x4& myMatrix,
+                                   bool& outputBoolean) const;
+~~~
 
 ## GitHub
 
