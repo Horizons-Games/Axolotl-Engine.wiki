@@ -79,14 +79,56 @@ inline int MyClass::GetValue() const
 }
 ~~~
 
+## Constructors
+
+- Avoid initializing class members inside the body of the constructor. Instead, use initializer lists
+
+❌ Wrong:
+
+~~~
+class MyClass
+{
+    MyClass(int a, int b);
+
+    int a, b, c;
+};
+
+inline MyClass::MyClass(int a, int b)
+{
+    this->a = a;
+    this->b = b;
+    this->c = 0;
+}
+~~~
+
+✔️ Correct:
+
+~~~
+class MyClass
+{
+    MyClass(int a, int b);
+
+    int a, b, c;
+};
+
+inline MyClass::MyClass(int a, int b) : a(a), b(b), c(0)
+{
+}
+~~~
+
+### Explanation
+
+When the constructor is called, the members of the class are initialized with default values before the body of the function is executed. That means that it will perform two writes to memory: the default initialization and the assignment we wrote. By using this initializer lists, we avoid this default initialization, thus cutting the writes in half.
+
+[Here's a link to the C++ documentation with a more in-depth explanation](https://en.cppreference.com/w/cpp/language/constructor)
+
 ## GitHub
 
 - Info:
 
     - Main -> Development -> 5 branches, one for team -> feature branches
 
-    - Each "master" branch has feature branches and the "team leader" is the one who is responsible to merge each branch into Develop.
-    Merge into develop each week.
+    - Each "master" branch has feature branches and the "team leader" is the one who is responsible to merge each branch into Develop. Merge into develop each week
 
 - Commit conventions:
 
