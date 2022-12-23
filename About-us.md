@@ -140,7 +140,9 @@
 
 - [oriolsors@gmail.com](mailto:oriolsors@gmail.com)
 
-*** [Martin Sala, david](https://github.com/Dedado3000)
+***
+
+### [Martin Sala, david](https://github.com/Dedado3000)
 
 - [dedado2012@gmail.com](mailto:dewdado2012@gmail.com)
 
