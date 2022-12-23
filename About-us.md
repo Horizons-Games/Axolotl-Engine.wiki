@@ -108,7 +108,7 @@
 
 ### [Murcia, Oriol](https://github.com/UriMurcia)
 
-- [oriol.murciaaa@gmail.com](mailto:oriol.murciaaa@gmail.com)
+- [oriolmurciacatalan@gmail.com](mailto:oriolmurciacatalan@gmail.com)
 
 ***
 
