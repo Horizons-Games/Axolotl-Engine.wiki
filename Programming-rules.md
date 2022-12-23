@@ -27,22 +27,22 @@ while (x == y)
 ❌ Wrong:
 
 ~~~
-unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName> myObject, const float4x4& myMatrix, bool& outputBoolean) const;
-                                                                                                                        ↑
-                                                                                                                        column 120
+unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName>& myObject, const float4x4& myMatrix, bool& outputBoolean) const;
+                                                                                                                         ↑
+                                                                                                                         column 120
 ~~~
 
 ✔️ Correct:
 
 ~~~
-unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName> myObject, const float4x4& myMatrix,
+unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName>& myObject, const float4x4& myMatrix,
     bool& outputBoolean) const;
 ~~~
 
 ✔️✔️ Even better:
 
 ~~~
-unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName> myObject,
+unsigned int VeryLongMethodHeader (const std::shared_ptr<VeryLongClassName>& myObject,
                                    const float4x4& myMatrix,
                                    bool& outputBoolean) const;
 ~~~
