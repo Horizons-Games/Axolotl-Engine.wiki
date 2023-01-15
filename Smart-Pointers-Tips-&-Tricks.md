@@ -1,0 +1,158 @@
+## What are smart pointers?
+
+Smart pointers are a wrap around regular raw pointers that automatically free the memory when it's no longer used, similar to other language's [Garbage collectors](https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)).
+
+## How do they work?
+
+Simply put, when the memory becomes unused (garbage), the pointer calls `delete` on the raw pointer inside of it.
+
+This means that a code flow that looked similar to
+`````
+void foo()
+{
+    A* p = new A();
+    //do stuff
+    delete p;
+}
+`````
+Can be changed to
+`````
+void foo()
+{
+    std::unique_ptr<A> p = std::make_unique<A>();
+    //do stuff
+} <- delete will be called automatically after no references to p remain
+`````
+
+## How can they be instantiated
+
+To create a new instance we can use `std::make_unique` (or `make_shared`). This is the equivalent of calling `new`.
+
+So, an instantiation like
+
+`````
+A* p = new A(*constructor parameters*);
+`````
+Becomes
+`````
+std::unique_ptr<A> p = std::make_unique<A>(*constructor parameters*);
+`````
+
+However, if we already have a raw pointer and want to convert it to a smart one, we need to use the creator method of the pointer.
+
+`````
+void foo(A* rawPointer)
+{
+    std::unique_ptr<A> uniquePtr = std::unique_ptr<A>(rawPointer);
+}
+`````
+And idem for `shared_ptr`.
+
+## Types of smart pointers
+
+There are three types of smart pointers:
+
+* Unique pointers: `std::unique_ptr`
+* Shared pointers: `std::shared_ptr`
+* Weak pointers: `std::weak_ptr`
+
+### Unique poinetrs
+
+Unique pointers, as their name suggests, are unique. This means that there can only exist one reference to it, and that is enforced by the compiler.
+
+So, we can't do something like
+`````
+std::unique_ptr<A> p1, p2;
+p1 = std::make_unique<A>();
+p2 = p1; ❌ <- won't compile!
+`````
+What if we really want to do the above code? Well, we can't, but we can do something similar. We can change the ownership of the pointer:
+`````
+std::unique_ptr<A> p1, p2;
+p1 = std::make_unique<A>();
+p2 = std::move(p1); ✔️ <- now p2 has the reference and p1 is empty
+`````
+
+### Shared pointers
+
+Shared pointers, unlike unique ones, can be referenced multiple times. So unlike before, we could do
+`````
+std::shared_ptr<A> p1, p2;
+p1 = std::make_shared<A>();
+p2 = p1; ✔️ <- OK!
+`````
+This works because, internally, the shared pointer has a counter of all references to it. When that counter reaches zero, it means the pointer is no longer used and the memory can be freed.
+
+### Weak pointers
+
+Weak pointers are a special type of shared pointers. For starters, there is no `make_weak` or anything similar. To create a weak pointer, we must use a shared pointer.
+`````
+std::shared_ptr<A> pS = std::make_shared<A>();
+std::weak_ptr<A> pW = std::weak_ptr<A>(pS); <- constructor of weak_ptr
+`````
+
+Thankfully, there is an implicit conversion between shared and weak pointers, so the code above can be simplified to
+`````
+std::shared_ptr<A> pS = std::make_shared<A>();
+std::weak_ptr<A> pW = pS; <- implicit conversion
+`````
+
+So, how are they different from regular old shared pointers? The key is that weak pointers don't increase the reference count that is stored in the shared pointer, so if the only references remaining are weak pointers, the memory will be deleted regardless.
+
+This makes working with weak pointers a bit more finicky, because we don't know if the object inside still exists.
+
+To check it, there are two ways. One option is to use `std::weak_ptr::expired`
+`````
+std::weak_ptr<A> pW;
+...
+if (pw->expired())
+{
+    //object has been deleted
+}
+else
+{
+    //object still exists
+}
+`````
+Be wary of trusing `expired` blindly, since between one call to the pointer and another you can't know for sure if the memory still remains. This should not be a problem for single-threaded applications (like ours), but it's important to bear in mind.
+
+The other way of checking if the pointer is valid is by using `std::weak_ptr::lock`, which will return a shared pointer. If the memory has not been freed yet, the shared pointer will hold a reference to the object; otherwise it will be empty. Using implicit conversion between shared pointers and booleans, we can use this to check the validity of the pointer.
+
+`````
+std::weak_ptr<A> pW;
+...
+std::weak_ptr<A> sharedFromWeak = pW.lock();
+if (sharedFromWeak) <- implicit conversion to boolean, checks if the pointer is not empty
+{
+    //object still exists
+}
+else
+{
+    //object has been deleted
+}
+`````
+
+So, which way is better? It depends on what we need. If we just want to know whether the pointer is valid or not, but **don't intend on making any calls to it**, using `std::weak_ptr::expired` is better. For example, we may want to remove an expired pointer from a vector, or maybe request a new pointer to another class. If, on the other hand, we want to **make calls to the object inside the pointer**, `std::weak_ptr::lock` is better, because it guarantees that the object won't be destroyed while we operate it, since we create a shared pointer and thus increase the reference count.
+
+This is also why we can't do things like
+`````
+std::weak_ptr<A> pW;
+...
+pW->MethodOfA(); ❌ <- won't compile!
+`````
+We are forced to use a shared pointer for such things, since a weak pointer can't guarantee the object is still there. So, the above code should be rewritten to
+`````
+std::weak_ptr<A> pW;
+...
+pW.lock()->MethodOfA(); ✔️ <- OK!
+`````
+
+Lastly, we cannot assign `nullptr` to a weak pointer.
+`````
+std::weak_ptr<A> pW = nullptr; ❌ <- won't compile!
+`````
+
+Instead, the equivalent for a weak pointer would be to assign it to an empty (new) pointer.
+`````
+std::weak_ptr<A> pW = std::weak_ptr<A>(); <- empty pointer, the checks above will work
+`````
