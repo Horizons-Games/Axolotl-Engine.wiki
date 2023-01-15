@@ -182,7 +182,7 @@ std::vector<std::shared_ptr<Module> > modules;
 modules.push_back(window = std::make_shared<ModuleWindow>()); <- the pointer has two references: "window" and "modules[i]"
 `````
 
-Notice that if we were to use unique pointers in the example above it won't compile, since we are assigning two references, which we saw was not allowed in the [unique pointers section](###Unique_pointers) of this page.
+Notice that if we were to use unique pointers in the example above it won't compile, since we are assigning two references, which we saw was not allowed in the [unique pointers section](#Unique-pointers) of this page.
 `````
 std::vector<std::unique_ptr<Module> > modules;
 ...
