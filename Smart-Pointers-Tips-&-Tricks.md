@@ -24,7 +24,7 @@ void foo()
 } <- delete will be called automatically after no references to p remain
 `````
 
-## How can they be instantiated
+## How can they be instantiated?
 
 To create a new instance we can use `std::make_unique` (or `make_shared`). This is the equivalent of calling `new`.
 
@@ -56,7 +56,7 @@ There are three types of smart pointers:
 * Shared pointers: `std::shared_ptr`
 * Weak pointers: `std::weak_ptr`
 
-### Unique poinetrs
+### Unique pointers
 
 Unique pointers, as their name suggests, are unique. This means that there can only exist one reference to it, and that is enforced by the compiler.
 
@@ -156,3 +156,47 @@ Instead, the equivalent for a weak pointer would be to assign it to an empty (ne
 `````
 std::weak_ptr<A> pW = std::weak_ptr<A>(); <- empty pointer, the checks above will work
 `````
+
+## Can we still use raw pointers?
+
+Short answer: no. The long answer is that, by using smart pointers, we relinquish ownership and control of the memory. So, even if we can do something like
+`````
+A* rawPointer;
+std::unique_ptr<A> uniquePtr;
+...
+rawPointer = uniquePtr.get();
+`````
+
+The smart pointer still manages that memory, so when no references to it remain, it will still free it. Then, the raw pointer in the example above would become `nullptr`, leading to bugs that can be hard to find. So try to **always** use smart pointers when you can!
+
+## FAQ
+
+### How do I decide whether the pointer should be unique or shared?
+
+That's easy, because the compiler won't allow you to use a unique pointer in cases where it should be shared.
+
+For starters, always try to make the pointer unique when you can. But remember that unique pointers can only be referenced once, so we can't do things like getters for members of the class that are unique (without using `std::move`), or store named references to elements of a collection (like we do in `Application`):
+`````
+std::vector<std::shared_ptr<Module> > modules;
+...
+modules.push_back(window = std::make_shared<ModuleWindow>()); <- the pointer has two references: "window" and "modules[i]"
+`````
+
+Notice that if we were to use unique pointers in the example above it won't compile, since we are assigning two references, which we saw was not allowed in the [unique pointers section](###Unique_pointers) of this page.
+`````
+std::vector<std::unique_ptr<Module> > modules;
+...
+modules.push_back(window = std::unique_shared<ModuleWindow>()); ❌ <- won't compile! it's the same as doing p1 = p2
+`````
+
+Summing up: if the pointer is for internal use of the class (won't be needed outside) and can have only one reference, make it unique; otherwise it need to be shared. But don't worry too much, because the compiler won't allow you to mess up!
+
+Weak pointers are a bit more tricky. Thankfully, they are less commonly used, but they nonetheless are very useful in particular cases. In our engine, for example, the references to the `Resources` in the `Components` are weak pointers. This makes it so, when the resource is removed from the resource list of `ModuleResources` (because the user has deleted or modified its asset file), no references should remain and the memory will be freed. Then, the `Component` notices that the pointer has been deleted, and updates the `Resource`.
+
+Generally, though, we can use shared pointers, but it's important to think of the usefulness of the weak ones!
+
+### A dynamic/static pointer cast doesn't work!
+
+In `ModuleResources`, when you request a resource, the pointer returned is to the parent class `Resource`, but that's probably not what you want. You want a `ResourceModel`, `ResourceMaterial` or whatever. So you will have to use a dynamic or static (you can read the [documentation](https://en.cppreference.com/w/cpp/memory/shared_ptr/pointer_cast) to see the diference between the two) pointer cast. It's just that easy!
+
+But we've had some issues where these casts won't compile. If they don't, make sure you have all the `include`s set up properly, as it's the most likely cause.
