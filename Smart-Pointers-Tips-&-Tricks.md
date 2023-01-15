@@ -169,7 +169,7 @@ rawPointer = uniquePtr.get();
 
 The smart pointer still manages that memory, so when no references to it remain, it will still free it. Then, the raw pointer in the example above would become `nullptr`, leading to bugs that can be hard to find. So try to **always** use smart pointers when you can!
 
-## FAQ
+## FAQs
 
 ### How do I decide whether the pointer should be unique or shared?
 
