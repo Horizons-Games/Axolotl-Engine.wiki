@@ -169,6 +169,53 @@ rawPointer = uniquePtr.get();
 
 The smart pointer still manages that memory, so when no references to it remain, it will still free it. Then, the raw pointer in the example above would become `nullptr`, leading to bugs that can be hard to find. So try to **always** use smart pointers when you can!
 
+## Unique poinetrs and forward declarations
+
+While shared and weak pointers are perfectly content with using incomplete types (what the compiler sees in a forward declaration), unique pointers put up more of a fight. But they nonetheless can be used with forward declarations.
+
+Say you have the following header and source files:
+
+`A.h`
+`````
+class B; <- forward declaration
+class A
+{
+public:
+    A() {};
+    ~A() {};
+    std::unique_ptr<B> pB;
+}
+`````
+
+`A.cpp`
+`````
+#include "B.h"
+`````
+
+The above code won't compile, and will give an error saying the pointer does not know how to delete an incomplete type.
+
+The reason for this is that the destructor (and sometimes the constructor, too) is inlined, so the "code" for it is generated before the `include` in the source file takes effect. Thus, the solution is to move the declaration to the source file.
+
+The code would look like this:
+`A.h`
+`````
+class B;
+class A
+{
+public:
+    A();
+    ~A();
+    std::unique_ptr<B> pB;
+}
+`````
+
+`A.cpp`
+`````
+#include "B.h"
+A::A() {};
+A::~A() {};
+`````
+
 ## FAQs
 
 ### How do I decide whether the pointer should be unique or shared?
