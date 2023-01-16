@@ -189,7 +189,7 @@ std::vector<std::unique_ptr<Module> > modules;
 modules.push_back(window = std::make_unique<ModuleWindow>()); ❌ <- won't compile! it's the same as doing p1 = p2
 `````
 
-Summing up: if the pointer is for internal use of the class (won't be needed outside) and can have only one reference, make it unique; otherwise it need to be shared. But don't worry too much, because the compiler won't allow you to mess up!
+Summing up: if the pointer is for internal use of the class (won't be needed outside) and can have only one reference, make it unique; otherwise it needs to be shared. But don't worry too much, because the compiler won't allow you to mess up!
 
 Weak pointers are a bit more tricky. Thankfully, they are less commonly used, but they nonetheless are very useful in particular cases. In our engine, for example, the references to the `Resources` in the `Components` are weak pointers. This makes it so, when the resource is removed from the resource list of `ModuleResources` (because the user has deleted or modified its asset file), no references should remain and the memory will be freed. Then, the `Component` notices that the pointer has been deleted, and updates the `Resource`.
 
