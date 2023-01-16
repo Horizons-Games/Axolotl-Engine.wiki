@@ -186,7 +186,7 @@ Notice that if we were to use unique pointers in the example above it won't comp
 `````
 std::vector<std::unique_ptr<Module> > modules;
 ...
-modules.push_back(window = std::unique_shared<ModuleWindow>()); ❌ <- won't compile! it's the same as doing p1 = p2
+modules.push_back(window = std::make_unique<ModuleWindow>()); ❌ <- won't compile! it's the same as doing p1 = p2
 `````
 
 Summing up: if the pointer is for internal use of the class (won't be needed outside) and can have only one reference, make it unique; otherwise it need to be shared. But don't worry too much, because the compiler won't allow you to mess up!
