@@ -235,6 +235,8 @@ feat[WindowFileBrowser][WIP]: Async importing
 
 - When reviewing a pull request, look not only for coding errors, but also for code that does not follow these programming rules
 
+- After a pull request is approved, delete the merged branch if possible to avoid having a lot of stale branches
+
 ### Issues
 
 - When encountering bugs or thinking of features that could improve our project, create an issue in this repository and tag it accordingly
