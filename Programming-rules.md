@@ -79,12 +79,51 @@ inline int MyClass::GetValue() const
 }
 ~~~
 
-## Constructors
+## Constructors and destructors
+
+### Where to place them
+
+- In order to reduce the size of the compiled code, try to place the constructors and destructors of a class in the source file, rather than inlining them
+
+❌ Wrong:
+
+- **Header file**
+~~~
+class MyClass
+{
+    MyClass();
+};
+
+inline MyClass::MyClass()
+{
+    //constructor code
+}
+~~~
+
+✔️ Correct:
+
+- **Header file**
+~~~
+class MyClass
+{
+    MyClass();
+};
+~~~
+- **Source file**
+~~~
+MyClass::MyClass()
+{
+    //constructor code
+}
+~~~
+
+### Initializer lists
 
 - Avoid initializing class members inside the body of the constructor. Instead, use initializer lists
 
 ❌ Wrong:
 
+- **Header file**
 ~~~
 class MyClass
 {
@@ -92,8 +131,10 @@ class MyClass
 
     int a, b, c;
 };
-
-inline MyClass::MyClass(int a, int b)
+~~~
+- **Source file**
+~~~
+MyClass::MyClass(int a, int b)
 {
     this->a = a;
     this->b = b;
@@ -103,6 +144,7 @@ inline MyClass::MyClass(int a, int b)
 
 ✔️ Correct:
 
+- **Header file**
 ~~~
 class MyClass
 {
@@ -110,13 +152,15 @@ class MyClass
 
     int a, b, c;
 };
-
-inline MyClass::MyClass(int a, int b) : a(a), b(b), c(0)
+~~~
+- **Source file**
+~~~
+MyClass::MyClass(int a, int b) : a(a), b(b), c(0)
 {
 }
 ~~~
 
-### Explanation
+#### Explanation
 
 When the constructor is called, the members of the class are initialized with default values before the body of the function is executed. That means that it will perform two writes to memory: the default initialization and the assignment we wrote. By using this initializer lists, we avoid this default initialization, thus cutting the writes in half.
 
