@@ -258,7 +258,7 @@ A::~A() {};
 
 The best way to decide this is by thinking who owns that object; in other words, who determines its lifespan and when it should be deleted.
 
-Generally this will lead to most things being unique pointers which will be accessed as raw (as discussed in the [raw pointers section](#Can_we_still_use_raw_pointers?) of this page)
+Generally this will lead to most things being unique pointers which will be accessed as raw (as discussed in the [raw pointers section](#Can-we-still-use-raw-pointers) of this page)
 
 ### A dynamic/static pointer cast doesn't work!
 
