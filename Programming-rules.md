@@ -168,13 +168,14 @@ When the constructor is called, the members of the class are initialized with de
 
 ## GitHub
 
-- Info:
+### Branches
 
-    - Main -> Development -> 5 branches, one for team -> feature branches
+- The `main` branch is only updated when a release is made. Therefore, it has the code of the most recent release. No one can push directly to it, and only producers can approve pull requests onto it
+- The `development` branch has the most recent **functional** code - anything pushed there must compile and not cause any crashes. No one can push directly to it, and only producers and leads can approve pull requests onto it
+- Each team will have a main branch that the leads will manage as they see fit. This are the only branches from which pull requests to `develop` can be made
+- The sub-branches of each team can also be manage as the team wishes, be it having a branch by team member, by functionality, etc. To approve a pull request onto the main branch of the team it's recommended that at least two team members review it
 
-    - Each "master" branch has feature branches and the "team leader" is the one who is responsible to merge each branch into Develop. Merge into develop each week
-
-- Commit conventions:
+### Commit conventions
 
 ~~~
 <type> [Optional Scope]: Description 
@@ -211,3 +212,29 @@ feat[Camera]: Add Camera Rotation
     - **perf:** a code change that improves performance
 
     - **revert:** revert commits, add a footer that references the commits SHAs that are being reverted
+
+- If something is work in progress (unfinished tasks or non-compiling code), mark it as such, for example:
+
+~~~
+feat[WIP]: Async importing
+~~~
+or
+~~~
+feat[WindowFileBrowser][WIP]: Async importing
+~~~
+
+- Commits marked as work in progress should never be the last commit in a pull request, especially when merging onto `develop` and `main`
+
+### Pull request conventions
+
+- When creating a pull request, name it following the commit conventions and try to write a meaningful description
+
+- As stated in the [Branches section](#Branches), only producers and leads can approve merges onto `develop` and only producers onto `main`
+
+- At least two people should review a pull request, one of them being the team lead
+
+- When reviewing a pull request, look not only for coding errors, but also for code that does not follow these programming rules
+
+### Issues
+
+- When encountering bugs or thinking of features that could improve our project, create an issue in this repository and tag it accordingly
