@@ -159,7 +159,8 @@ std::weak_ptr<A> pW = std::weak_ptr<A>(); <- empty pointer, the checks above wil
 
 ## Can we still use raw pointers?
 
-Short answer: no. The long answer is that, by using smart pointers, we relinquish ownership and control of the memory. So, even if we can do something like
+Yes! Ideally we shouldn't need to, but unlike shared pointers, who have weak pointers to "lend" their references without giving up ownership, unique pointers can't do such a thing (~~hopefully it will be added with a later version of the language~~). As we know, we can't return a unique pointer from a function since only one reference to it can exist at any given point (this is technically not true, but I'll get into more detail below, since it's not relevant for the explanation). Therefore, the only way to return a "lent" version of the unique pointer is by returning the raw pointer inside, by calling `unique_ptr::get`
+
 `````
 A* rawPointer;
 std::unique_ptr<A> uniquePtr;
@@ -167,7 +168,42 @@ std::unique_ptr<A> uniquePtr;
 rawPointer = uniquePtr.get();
 `````
 
-The smart pointer still manages that memory, so when no references to it remain, it will still free it. Then, the raw pointer in the example above would become `nullptr`, leading to bugs that can be hard to find. So try to **always** use smart pointers when you can!
+However, it's very important to remember that, by using smart pointers, we relinquish ownership of the memory. In other words, it's the smart pointer that manages the memory, not us programmers. This causes two things:
+
+1. We can never be sure that the memory is still valid, since the smart pointer might have deleted it. That means that those classes who store raw pointer members recieved from other classes must assume they don't own that pointer and check that it's not `nullptr` before operating with it.
+2. **Never, ever, for any reason, should you delete a raw pointer**. If you do, the smart pointer will try to delete it anyway, leading to crashes.
+
+### But why can't we return the unique pointer by reference?
+
+We know we can't do something like the following:
+
+```
+class A
+{
+    std::unique_ptr<B> ptr;
+
+    std::unique_ptr<B> GetPtr
+    {
+        return ptr; ❌ <- won't compile! we are trying to create a copy of a unique pointer, which is not allowed!
+    }
+}
+```
+
+However, we _could_ do the following:
+
+```
+class A
+{
+    std::unique_ptr<B> ptr;
+
+    std::unique_ptr<B>& GetPtr
+    {
+        return ptr; ✔️ <- Compiles OK! We are returning a reference, not copying, so there's still only one reference!
+    }
+}
+```
+
+But, just like regular languages, programming languages have their [syntax and semantics](https://www.masterclass.com/articles/syntax-vs-semantics), which means that we can have syntactically correct statements (a code that compiles) that make no sense from a design / coding standard perspective. The code above is a case of that. By using unique pointers, we are establishing that the object containing the pointer is the **sole owner** of that memory; with the code above, we are violating this principle by allowing two objects to hold references to the same unique pointer, even if it's the same one and the compiler allows it. If both objects must own the memory, then it's most likely that the pointer needs to be shared instead of unique.
 
 ## Unique poinetrs and forward declarations
 
@@ -218,32 +254,14 @@ A::~A() {};
 
 ## FAQs
 
-### How do I decide whether the pointer should be unique or shared?
+### How do I decide whether the pointer should be unique, shared or raw?
 
-That's easy, because the compiler won't allow you to use a unique pointer in cases where it should be shared.
+The best way to decide this is by thinking who owns that object; in other words, who determines its lifespan and when it should be deleted.
 
-For starters, always try to make the pointer unique when you can. But remember that unique pointers can only be referenced once, so we can't do things like getters for members of the class that are unique (without using `std::move`), or store named references to elements of a collection (like we do in `Application`):
-`````
-std::vector<std::shared_ptr<Module> > modules;
-...
-modules.push_back(window = std::make_shared<ModuleWindow>()); <- the pointer has two references: "window" and "modules[i]"
-`````
-
-Notice that if we were to use unique pointers in the example above it won't compile, since we are assigning two references, which we saw was not allowed in the [unique pointers section](#Unique-pointers) of this page.
-`````
-std::vector<std::unique_ptr<Module> > modules;
-...
-modules.push_back(window = std::make_unique<ModuleWindow>()); ❌ <- won't compile! it's the same as doing p1 = p2
-`````
-
-Summing up: if the pointer is for internal use of the class (won't be needed outside) and can have only one reference, make it unique; otherwise it needs to be shared. But don't worry too much, because the compiler won't allow you to mess up!
-
-Weak pointers are a bit more tricky. Thankfully, they are less commonly used, but they nonetheless are very useful in particular cases. In our engine, for example, the references to the `Resources` in the `Components` are weak pointers. This makes it so, when the resource is removed from the resource list of `ModuleResources` (because the user has deleted or modified its asset file), no references should remain and the memory will be freed. Then, the `Component` notices that the pointer has been deleted, and updates the `Resource`.
-
-Generally, though, we can use shared pointers, but it's important to think of the usefulness of the weak ones!
+Generally this will lead to most things being unique pointers which will be accessed as raw (as discussed in the [raw pointers section](#Can_we_still_use_raw_pointers?) of this page)
 
 ### A dynamic/static pointer cast doesn't work!
 
-In `ModuleResources`, when you request a resource, the pointer returned is to the parent class `Resource`, but that's probably not what you want. You want a `ResourceModel`, `ResourceMaterial` or whatever. So you will have to use a dynamic or static (you can read the [documentation](https://en.cppreference.com/w/cpp/memory/shared_ptr/pointer_cast) to see the diference between the two) pointer cast. It's just that easy!
+In `ModuleResources`, when you request a resource, the pointer returned is to the parent class `Resource`, but that's probably not what you want. You want a `ResourceModel`, `ResourceMaterial` or whatever. So you will have to use a dynamic or static (you can read the [documentation](https://en.cppreference.com/w/cpp/memory/shared_ptr/pointer_cast) to see the diference between the two) pointer cast. It's just that easy! And now it's even easier with the cool and elegant method template, so you don't need to do any cast :)
 
 But we've had some issues where these casts won't compile. If they don't, make sure you have all the `include`s set up properly, as it's the most likely cause.
