@@ -252,6 +252,8 @@ A::A() {};
 A::~A() {};
 `````
 
+That's not limited to constructors and destructors, of course. Any call that creates a unique pointer, like `std::make_unique`, `std::unique_ptr` or `std::move`, can't be in the header file if the class it points to is forward-declared. The compiler will give an error along the lines of "_deletion of pointer to incomplete type_"; to fix it, as said, just move those operations to the source file. Other operations on the pointer, like calling `get` to access the raw pointer are totally fine to be inlined though!
+
 ## FAQs
 
 ### How do I decide whether the pointer should be unique, shared or raw?
