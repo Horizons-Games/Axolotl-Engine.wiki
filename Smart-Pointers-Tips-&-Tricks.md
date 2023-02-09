@@ -258,7 +258,31 @@ A::~A() {};
 
 The best way to decide this is by thinking who owns that object; in other words, who determines its lifespan and when it should be deleted.
 
-Generally this will lead to most things being unique pointers which will be accessed as raw (as discussed in the [raw pointers section](#Can-we-still-use-raw-pointers) of this page)
+Generally this will lead to most things being unique pointers which will be accessed as raw (as discussed in the [raw pointers section](#Can-we-still-use-raw-pointers) of this page) by those objects that need them but **won't own them**. So, even if they use that reference, they must be mindful that it could be deleted at any point.
+
+However, there are some cases in which an instance needs to be _shared_ by multiple objects; in such cases, shared pointers are the way to go. They indicate that a given object _shares_ ownership of the reference, and that memory will only be deleted when no references (shared pointers) to it remain.
+
+Weak pointers are less commonly used, and in general it's better to think twice if they are really needed, but of course they have their uses. One of them is to break cycles between objects. Consider the following example:
+
+```
+class A
+{
+...
+    std::shared_ptr<B> b;
+}
+
+class B
+{
+...
+    std::shared_ptr<A> a;
+}
+
+a.b == b.a <- the objects hold references to each other
+```
+
+When can any of these objects be deleted? Well, once no references to them remain. But, if `a` holds a reference to `b` and viceversa, there will always be a reference, so the memory will never be freed, leading to memory leaks. In such cases, weak pointers can be used to break these cycles. However, always consider why these cycles happen, as they are generally indicative of design errors!
+
+The other instance when they can be used is to hold a non-owning reference to a shared pointer, similiar to what we do with unique and raw pointers: the weak pointer will remain valid as long as there exist shared pointers referencing it.
 
 ### A dynamic/static pointer cast doesn't work!
 
