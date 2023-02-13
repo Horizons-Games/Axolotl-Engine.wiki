@@ -205,7 +205,7 @@ class A
 
 But, just like regular languages, programming languages have their [syntax and semantics](https://www.masterclass.com/articles/syntax-vs-semantics), which means that we can have syntactically correct statements (a code that compiles) that make no sense from a design / coding standard perspective. The code above is a case of that. By using unique pointers, we are establishing that the object containing the pointer is the **sole owner** of that memory; with the code above, we are violating this principle by allowing two objects to hold references to the same unique pointer, even if it's the same one and the compiler allows it. If both objects must own the memory, then it's most likely that the pointer needs to be shared instead of unique.
 
-## Unique poinetrs and forward declarations
+## Unique pointers and forward declarations
 
 While shared and weak pointers are perfectly content with using incomplete types (what the compiler sees in a forward declaration), unique pointers put up more of a fight. But they nonetheless can be used with forward declarations.
 
