@@ -121,7 +121,7 @@ The other way of checking if the pointer is valid is by using `std::weak_ptr::lo
 `````
 std::weak_ptr<A> pW;
 ...
-std::weak_ptr<A> sharedFromWeak = pW.lock();
+std::shared_ptr<A> sharedFromWeak = pW.lock();
 if (sharedFromWeak) <- implicit conversion to boolean, checks if the pointer is not empty
 {
     //object still exists
