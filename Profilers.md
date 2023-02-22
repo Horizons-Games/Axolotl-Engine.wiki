@@ -5,7 +5,7 @@
 - Finally, a number of panels will appear that provide a breakdown of CPU-related information. The content of these is fairly intuitive. To access and understand information correctly, it must be read from top to bottom:
   * The panel in the top half refers to each of the CPU frames collected along with a label indicating the CPU time spent for each. To visualise information in the following panels, a CPU frame must be selected.
   * The panel immediately below shows the threads started to monitor the program. In this panel, below the CPU Frame label, each of the categories used to divide the code is presented (the macro used is called OPTICK_CATEGORY). To visualise information in the following panels, a category must be selected.
-
+  * Finally, the three panels immediately below show the function chart, the function tree and a breakdown of function information, respectively.
 - The official Optick documentation can be found at the following link: [github.com/bombomby/optick/wiki/Optick-API](https://github.com/bombomby/optick/wiki/Optick-API)
 
 ## Very Sleepy
