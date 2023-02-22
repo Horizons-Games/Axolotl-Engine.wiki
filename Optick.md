@@ -1,0 +1,1 @@
+The official Optick documentation can be found at the following link: [github.com/bombomby/optick/wiki/Optick-API](https://github.com/bombomby/optick/wiki/Optick-API)
