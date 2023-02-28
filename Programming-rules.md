@@ -172,7 +172,7 @@ When the constructor is called, the members of the class are initialized with de
 
 - The `main` branch is only updated when a release is made. Therefore, it has the code of the most recent release. No one can push directly to it, and only producers can approve pull requests onto it
 - The `development` branch has the most recent **functional** code - anything pushed there must compile and not cause any crashes. No one can push directly to it, and only producers and leads can approve pull requests onto it
-- Each team will have a main branch that the leads will manage as they see fit. This are the only branches from which pull requests to `develop` can be made
+- Each team will have a main branch that the leads will manage as they see fit. These are the only branches from which pull requests to `develop` can be made
 - The sub-branches of each team can also be manage as the team wishes, be it having a branch by team member, by functionality, etc. To approve a pull request onto the main branch of the team it's recommended that at least two team members review it
 
 ### Commit conventions
